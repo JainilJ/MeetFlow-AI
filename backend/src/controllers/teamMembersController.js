@@ -132,7 +132,10 @@ export const deleteTeamMember = async (req, res) => {
  * Used before sending to n8n
  */
 export const mapAssigneeToServiceIds = async (assigneeName) => {
+  console.log(`[TeamMember] Looking up assignee: "${assigneeName}"`);
+
   if (!assigneeName || assigneeName === 'Unassigned') {
+    console.log(`[TeamMember] Skipping lookup for: "${assigneeName}"`);
     return {
       name: assigneeName || 'Unassigned',
       atlassianEmail: null,
@@ -142,8 +145,10 @@ export const mapAssigneeToServiceIds = async (assigneeName) => {
   }
 
   const member = await TeamMember.findByNameOrAlias(assigneeName);
+  console.log(`[TeamMember] DB lookup result for "${assigneeName}":`, member ? member.name : 'NOT FOUND');
 
   if (member) {
+    console.log(`[TeamMember] Found member - Email: ${member.atlassianEmail}`);
     return {
       name: member.name,
       atlassianEmail: member.atlassianEmail || null,
@@ -153,6 +158,7 @@ export const mapAssigneeToServiceIds = async (assigneeName) => {
     };
   }
 
+  console.log(`[TeamMember] No match found for "${assigneeName}"`);
   // Not found in DB, return original name
   return {
     name: assigneeName,

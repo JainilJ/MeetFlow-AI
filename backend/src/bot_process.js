@@ -16,7 +16,7 @@ export const startBotService = (port = 5001) => {
 
     // Spawn the python process
     // Assuming 'python' is in the PATH. If not, might need specific path or 'python3'
-    pythonProcess = spawn('python', ['-u', pythonScriptPath], {
+    pythonProcess = spawn('python3', ['-u', pythonScriptPath], {
         env: { ...process.env, BOT_PORT: port.toString(), PYTHONIOENCODING: 'utf-8' },
         cwd: path.join(__dirname, '../') // Set CWD to backend root so imports work
     });
