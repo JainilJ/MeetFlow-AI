@@ -18,4 +18,5 @@ if __name__ == '__main__':
     print(f"Python Bot Service starting on port {port}...")
     print("Registered Routes:")
     print(app.url_map)
-    app.run(port=port, host='0.0.0.0', debug=False)
+    # Enable debug mode to see tracebacks in logs
+    app.run(port=port, host='0.0.0.0', debug=True)
