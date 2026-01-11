@@ -70,7 +70,32 @@ export const uploadTranscript = async (req, res) => {
 
     let segments = [];
 
-    // Generic parsing logic
+    // 1. Try JSON parsing (for Bot transcripts)
+    try {
+        const json = JSON.parse(content);
+        let rawSegments = [];
+
+        if (Array.isArray(json)) {
+            rawSegments = json;
+        } else if (json.transcript && Array.isArray(json.transcript)) {
+            rawSegments = json.transcript;
+        } else if (json.segments && Array.isArray(json.segments)) {
+            rawSegments = json.segments;
+        }
+
+        if (rawSegments.length > 0) {
+            segments = rawSegments.map(s => ({
+                speaker: s.speaker || s.participant || s.user_name || 'Unknown',
+                start: s.start || s.timestamp_ms / 1000 || 0,
+                end: s.end || (s.timestamp_ms ? (s.timestamp_ms + (s.duration_ms || 0)) / 1000 : 0),
+                text: s.text || (s.transcription?.transcript) || s.content || ''
+            })).filter(s => s.text); // Filter out empty segments
+        }
+    } catch (e) {
+        // Not JSON, fall through to regex parsing
+    }
+
+    // 2. Generic Regex parsing (fallback)
     if (segments.length === 0) {
         const lines = content.split(/\r?\n/);
         const timestampRegex = /\[?\(?(\d{1,2}:\d{2}(?::\d{2})?)\)?\]?\s*([A-Za-z0-9 ]+?):\s*(.+)/;
